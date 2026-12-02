@@ -1,0 +1,115 @@
+SUPPLEMENTARY FILE: SPARQL QUERIES AND EXECUTION RESULTS
+Ontology tested: Microlearning-model29revised-updated.ttl
+Execution: Queries were executed against the uploaded Turtle graph using RDFLib SPARQL.
+
+Ontology checks:
+- Turtle parsing: successful.
+- Triple count: 842.
+- :TooLongLecture has :durationInMinutes 45 and :wordCount 1200.
+- Declared datatype limits found in the ontology: :durationInMinutes has range :maxDuration15m (xsd:maxInclusive 15); :wordCount has range :maxWordCount500 (xsd:maxInclusive 500).
+- The query results below are graph-query results. Query Q5 identifies data values exceeding those declared limits; it is not, by itself, a reasoner consistency test.
+
+
+==============================================================================
+1. Q1_Figure5_Easy_Energy
+==============================================================================
+SPARQL:
+PREFIX : <http://microlearning-model.edu/microlearning-model/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT ?learningUnit ?title ?difficulty ?domain
+WHERE {
+  ?learningUnit a :microlearning ;
+                dc:title ?title ;
+                :hasDifficultyLevel :Easy ;
+                :hasRelatedDomain :Energy .
+  BIND(:Easy AS ?difficulty)
+  BIND(:Energy AS ?domain)
+}
+ORDER BY ?title
+
+RESULTS (1 row(s)):
+Learning unit | Title | Difficulty | Practical domain
+SolarEnergyIntro | Introduction to Solar Energy in Smart Cities | Easy | Energy
+
+==============================================================================
+2. Q2_Easy_Units_By_Domain
+==============================================================================
+SPARQL:
+PREFIX : <http://microlearning-model.edu/microlearning-model/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT ?title ?domain ?duration
+WHERE {
+  ?unit a :microlearning ;
+        dc:title ?title ;
+        :hasDifficultyLevel :Easy ;
+        :hasRelatedDomain ?domain ;
+        :durationInMinutes ?duration .
+}
+ORDER BY ?domain ?title
+
+RESULTS (2 row(s)):
+Title | Practical domain | Duration (minutes)
+Introduction to Solar Energy in Smart Cities | Energy | 12
+Electric Vehicle Charging Basics | Transport | 5
+
+==============================================================================
+3. Q3_Units_And_ESCO_Skills
+==============================================================================
+SPARQL:
+PREFIX : <http://microlearning-model.edu/microlearning-model/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX esco: <http://data.europa.eu/esco/node/>
+SELECT ?title ?skill
+WHERE {
+  ?unit a :microlearning ;
+        dc:title ?title ;
+        :hasSkill ?skill .
+}
+ORDER BY ?title
+
+RESULTS (2 row(s)):
+Title | ESCO skill URI
+Advanced IoT Sensor Maintenance | http://data.europa.eu/esco/node/skill_iot_maintenance_4421
+Introduction to Solar Energy in Smart Cities | http://data.europa.eu/esco/node/skill_solar_energy_concepts
+
+==============================================================================
+4. Q4_Validation_Duration_WordCount
+==============================================================================
+SPARQL:
+PREFIX : <http://microlearning-model.edu/microlearning-model/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT ?title ?duration ?wordCount
+WHERE {
+  ?unit a :microlearning ;
+        dc:title ?title ;
+        :durationInMinutes ?duration ;
+        :wordCount ?wordCount .
+}
+ORDER BY DESC(?duration)
+
+RESULTS (4 row(s)):
+Title | Duration (minutes) | Word count
+Full Length Urban Planning Seminar | 45 | 1200
+Advanced IoT Sensor Maintenance | 14 | 480
+Introduction to Solar Energy in Smart Cities | 12 | 350
+Electric Vehicle Charging Basics | 5 | 150
+
+==============================================================================
+5. Q5_Resources_Exceeding_Declared_Limits
+==============================================================================
+SPARQL:
+PREFIX : <http://microlearning-model.edu/microlearning-model/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT ?title ?duration ?wordCount
+WHERE {
+  ?unit a :microlearning ;
+        dc:title ?title ;
+        :durationInMinutes ?duration ;
+        :wordCount ?wordCount .
+  FILTER (?duration > 15 || ?wordCount > 500)
+}
+ORDER BY ?title
+
+RESULTS (1 row(s)):
+Title | Duration (minutes) | Word count
+Full Length Urban Planning Seminar | 45 | 1200
